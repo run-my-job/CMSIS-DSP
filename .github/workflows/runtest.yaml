@@ -1,22 +1,17 @@
 name: C Tests
-on:
-  workflow_dispatch:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+on: push
 
-permissions: 
+permissions:
   actions: read
   security-events: write
 
 jobs:
-   CI_c_test_run: 
+  CI_c_test_run:
     strategy:
       fail-fast: false
       matrix:
         compiler: [AC6, CLANG, GCC]
-    runs-on: ubuntu-22.04    
+    runs-on: puzl-ubuntu-22.04
 
     steps:
       - name: Checkout
@@ -39,7 +34,7 @@ jobs:
         with:
           key: packs-cmsis-dsp
           restore-keys: |
-              packs-
+            packs-
           path: /home/runner/.cache/arm/packs
 
       - name: Activate vcpkg
@@ -49,7 +44,7 @@ jobs:
 
       - name: Activate Arm tool license
         uses: ARM-software/cmsis-actions/armlm@v1
-  
+
       - name: Prepare framework
         run: |
           cd Testing
@@ -76,7 +71,7 @@ jobs:
 
           echo "Load missing pack"
           csolution list packs -s  test.csolution.yml -m > required_packs.txt
-          
+
           cat required_packs.txt
           cpackget add -a -f required_packs.txt
 
@@ -93,10 +88,10 @@ jobs:
           name: test-report_${{ matrix.compiler }}
           path: Testing/cmsis_build/summary_${{ matrix.compiler }}.html
 
-      
+
       - name: Check error
         run: |
           cd Testing/cmsis_build
-          
+
           echo "Checking output..."
           test "$(grep "Error" summary_${{ matrix.compiler }}.html | wc -l)" -eq 0

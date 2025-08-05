@@ -1,18 +1,13 @@
 name: Neon tests
-on:
-  workflow_dispatch:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+on: push
 
-permissions: 
+permissions:
   actions: read
   security-events: write
 
 jobs:
-   CI_test_run: 
-    runs-on: ubuntu-22.04-arm
+  CI_test_run:
+    runs-on: puzl-ubuntu-latest
 
     steps:
       - name: Checkout
@@ -21,7 +16,7 @@ jobs:
       - name: Setup Python 3.10
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'    
+          python-version: '3.10'
 
       - name: Install system packages
         run: |
@@ -37,7 +32,6 @@ jobs:
         uses: ARM-software/cmsis-actions/vcpkg@v1
         with:
           config: "./vcpkg-neon-configuration.json"
-  
       - name: Prepare framework
         run: |
           cd Testing
@@ -69,7 +63,7 @@ jobs:
           cd build
 
           cmake -G "Ninja" .. 
-        
+
 #      - name: Setup tmate session
 #        uses: mxschmitt/action-tmate@v3
 
@@ -81,7 +75,7 @@ jobs:
           ninja 
           ./test > result.txt
           python ../processResult.py --noerr -e -f ../Output.pickle -r result.txt -html > result.html 
-      
+
       - name: Execute neon specific C tests
         run: |
           cd Testing/build
@@ -102,24 +96,24 @@ jobs:
         with:
           name: neon-test-report
           path: |
-             Testing/build/result.html
-             Testing/build/result_transform_neon.html
-             Testing/build/result_binaryf32_neon.html
-             Testing/build/result_binary_complexf32_neon.html
-             Testing/build/result_binaryf16_neon.html
-             Testing/build/result_binary_complexf16_neon.html
-             Testing/build/result_binaryq31_neon.html
-             Testing/build/result_binary_complexq31_neon.html
-             Testing/build/result_binaryq15_neon.html
-             Testing/build/result_binary_complexq15_neon.html
-             Testing/build/result_binaryq7_neon.html
-             Testing/build/result_f16.html
+            Testing/build/result.html
+            Testing/build/result_transform_neon.html
+            Testing/build/result_binaryf32_neon.html
+            Testing/build/result_binary_complexf32_neon.html
+            Testing/build/result_binaryf16_neon.html
+            Testing/build/result_binary_complexf16_neon.html
+            Testing/build/result_binaryq31_neon.html
+            Testing/build/result_binary_complexq31_neon.html
+            Testing/build/result_binaryq15_neon.html
+            Testing/build/result_binary_complexq15_neon.html
+            Testing/build/result_binaryq7_neon.html
+            Testing/build/result_f16.html
 
-      
+
       - name: Check error
         run: |
           cd Testing/build
-          
+
           echo "Checking output..."
           test "$(grep "FAILED" result.html | wc -l)" -eq 0
           test "$(grep "FAILED" result_transform_neon.html | wc -l)" -eq 0
